@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | ARK Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script>
+  const role = localStorage.getItem("userRole");
+
+  if (!role) {
+    alert("Please login first.");
+    window.location.href = "login.html";
+  }
+</script>
+
+
+
+<!-- TOP NAVBAR -->
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand">ARK Events - Admin Dashboard</span>
+    <button onclick="logout()" class="btn btn-danger btn-sm">Logout</button>
+
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- SIDEBAR -->
+    <div class="col-md-2 bg-light min-vh-100 p-3">
+      <h6 class="text-secondary">MENU</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item mb-2">
+          <a class="nav-link active" href="#dashboard">Dashboard</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" href="#bookings">Bookings</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="col-md-10 p-4">
+      <h3 id="dashboard">Admin Dashboard</h3>
+<p class="text-muted">Welcome to ARK Events Admin Panel</p>
+<hr>
+
+      <h3 id="bookings">Booking Requests</h3>
+
+      <table class="table table-bordered mt-4">
+        <thead class="table-dark">
+          <tr>
+            <th>Customer Name</th>
+            <th>Email</th>
+            <th>Event Type</th>
+            <th>Event Date</th>
+            <th>Package</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="bookingTableBody">
+          <!-- Bookings will load here -->
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</div>
+
+<footer class="bg-dark text-white text-center p-3 mt-4">
+  © 2025 ARK Events | Admin Panel
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+function loadBookings() {
+  fetch("http://localhost:8081/api/admin/bookings")
+    .then(response => response.json())
+    .then(data => {
+      const tableBody = document.getElementById("bookingTableBody");
+      tableBody.innerHTML = "";
+
+      data.forEach(b => {
+        tableBody.innerHTML += `
+          <tr>
+            <td>${b.name}</td>
+            <td>${b.email}</td>
+            <td>${b.eventType}</td>
+            <td>${b.eventDate}</td>
+            <td>${b.packageType}</td>
+            <td>${b.status}</td>
+            <td>
+              <button class="btn btn-success btn-sm mb-1" onclick="approveBooking(${b.id})">
+                Approve
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="rejectBooking(${b.id})">
+                Reject
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    })
+    .catch(error => {
+      console.error("Error loading bookings:", error);
+    });
+}
+
+function approveBooking(id) {
+  fetch(`http://localhost:8081/api/admin/bookings/${id}/approve`, {
+    method: "PUT"
+  }).then(() => loadBookings());
+}
+
+function rejectBooking(id) {
+  fetch(`http://localhost:8081/api/admin/bookings/${id}/reject`, {
+    method: "PUT"
+  }).then(() => loadBookings());
+}
+
+// Load bookings when page loads
+loadBookings();
+</script>
+<script>
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+
+
+</body>
+</html>

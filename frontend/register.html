@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | ARK Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">ARK Events</a>
+  </div>
+</nav>
+
+<div class="container mt-5">
+  <h2 class="text-center mb-4">Create Account</h2>
+
+  <div class="row justify-content-center">
+    <div class="col-md-4">
+
+      <!-- ✅ FORM MUST HAVE ID -->
+      <form id="registerForm">
+
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="name" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="email" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          Register
+        </button>
+
+        <p class="text-center mt-3">
+          Already have an account?
+          <a href="login.html">Login</a>
+        </p>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ SCRIPT MUST BE AT THE END -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const form = document.getElementById("registerForm");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const user = {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    };
+
+    fetch("http://localhost:8081/api/users/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(user)
+    })
+    .then(response => {
+      if (!response.ok) {
+        return response.text().then(text => { throw new Error(text); });
+      }
+      return response.json();
+    })
+    .then(data => {
+      alert("Registration successful!");
+      window.location.href = "login.html";
+    })
+    .catch(error => {
+      alert("Registration failed: " + error.message);
+      console.error(error);
+    });
+  });
+
+});
+</script>
+
+</body>
+</html>
